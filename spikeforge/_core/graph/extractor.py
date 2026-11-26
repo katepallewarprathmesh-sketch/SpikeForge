@@ -36,6 +36,11 @@ _NEURONS = {
 _LINEAR = {"linear", "fullyconnected", "dense"}
 
 
+def _is_neuron_module(module):
+    cls = module.__class__.__name__.lower()
+    return cls in _NEURONS or "lifnode" in cls or "alifnode" in cls
+
+
 def _scalar(value):
     if hasattr(value, "item"):
         try:
@@ -216,7 +221,7 @@ def _input_size_hint(node, graph_module):
 def _fx_kind(node, module):
     if module is not None:
         cls = module.__class__.__name__.lower()
-        if cls in _NEURONS or "lifnode" in cls or "alifnode" in cls:
+        if _is_neuron_module(module):
             return "alif" if "alif" in cls else "lif"
         if cls in _LINEAR or cls.endswith("linear"):
             return "dense"
@@ -273,13 +278,21 @@ def _fx_kind(node, module):
 
 def _extract_fx(model: Any, *, example_inputs=None, concrete_args=None) -> Network:
     try:
-        from torch.fx import symbolic_trace
+        from torch.fx import GraphModule, Tracer
     except ImportError as exc:
         raise GraphExtractionError(
             "PyTorch is not installed; install spikeforge[torch] to use FX extraction"
         ) from exc
+
+    class NeuronPreservingTracer(Tracer):
+        def is_leaf_module(self, module, module_qualified_name):
+            if _is_neuron_module(module):
+                return True
+            return super().is_leaf_module(module, module_qualified_name)
+
     try:
-        graph_module = symbolic_trace(model, concrete_args=concrete_args)
+        graph = NeuronPreservingTracer().trace(model, concrete_args=concrete_args)
+        graph_module = GraphModule(model, graph)
     except Exception as exc:
         detail = (
             "FX could not trace Python data-dependent control flow. Supply concrete_args to specialize scalar branches, "
