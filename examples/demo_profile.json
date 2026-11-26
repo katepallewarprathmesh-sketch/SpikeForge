@@ -1,0 +1,13 @@
+{
+  "name": "demo_generic_profile",
+  "max_neurons": 512,
+  "max_synapses": 60000,
+  "weight_precision": 8,
+  "supported_neurons": ["LIF"],
+  "supported_operations": ["dense", "lif", "identity"],
+  "supported_connectivity": ["dense", "sparse"],
+  "memory_limit_bytes": 1048576,
+  "neuron_state_precision": 32,
+  "connectivity_index_precision": 32,
+  "metadata": {"note": "Illustrative software constraints; not a device specification."}
+}

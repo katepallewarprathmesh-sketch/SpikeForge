@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spikeforge"
+version = "0.2.0"
+description = "A compiler-oriented, hardware-independent SNN analysis prototype"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "Apache-2.0"}
+authors = [{name = "SpikeForge contributors"}]
+dependencies = []
+
+[project.optional-dependencies]
+torch = ["torch>=2.0"]
+dataset = ["h5py>=3.8"]
+test = ["pytest>=8", "ruff>=0.12"]
+
+[project.scripts]
+spikeforge = "spikeforge.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["spikeforge*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+ignore = ["E501"]
